@@ -96,11 +96,11 @@ export default function EditBookPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow">
-      <h1 className="text-2xl font-bold mb-6">Edit Book</h1>
+    <div className="max-w-2xl mx-auto bg-white p-4 sm:p-8 rounded-lg shadow">
+      <h1 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Edit Book</h1>
       <ErrorAlert error={error} className="mb-4" />
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Title
@@ -238,17 +238,17 @@ export default function EditBookPage() {
             }
           ></textarea>
         </div>
-        <div className="flex justify-end gap-4 mt-6">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-6">
           <button
             type="button"
             onClick={() => router.back()}
-            className="px-4 py-2 border rounded text-gray-600 hover:bg-gray-50"
+            className="w-full sm:w-auto px-5 py-2.5 border rounded text-gray-600 hover:bg-gray-50 text-sm font-semibold min-h-[44px]"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-olive text-white rounded hover:bg-olive-dark"
+            className="w-full sm:w-auto px-5 py-2.5 bg-olive text-white rounded hover:bg-olive-dark text-sm font-semibold min-h-[44px]"
           >
             Update Book
           </button>

@@ -79,15 +79,19 @@ export default function InventoryManagementPage() {
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-8">
-        <h1 className="text-3xl font-serif font-bold text-gray-900">Inventory</h1>
-        <button onClick={() => setShowCreateModal(true)} className="bg-olive text-white px-4 py-2 rounded font-semibold hover:bg-olive-dark">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-gray-900">Inventory</h1>
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="w-full sm:w-auto bg-olive text-white px-5 py-2.5 rounded font-semibold hover:bg-olive-dark transition-colors min-h-[44px] flex items-center justify-center text-sm"
+        >
           + Add Inventory Item
         </button>
       </div>
 
       <div className="bg-white rounded-lg shadow overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-200">
+        {/* Desktop Table */}
+        <table className="min-w-full divide-y divide-gray-200 hidden md:table">
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Item Name</th>
@@ -109,40 +113,77 @@ export default function InventoryManagementPage() {
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <button 
                     onClick={() => setShowRestockModal({ id: item.InventoryItemID, name: item.Name })}
-                    className="text-olive hover:text-olive-dark font-bold bg-olive/10 px-3 py-1 rounded"
+                    className="text-olive hover:text-olive-dark font-bold bg-olive/10 px-3 py-1.5 rounded min-h-[32px]"
                   >
                     Restock
                   </button>
                 </td>
               </tr>
             ))}
+            {inventoryItems.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-6 py-8 text-center text-sm text-gray-500">
+                  No inventory items found.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
+
+        {/* Mobile Inventory Cards */}
+        <div className="md:hidden divide-y divide-gray-200">
+          {inventoryItems.map((item) => (
+            <div key={item.InventoryItemID} className="p-4 space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-bold text-base text-gray-900 break-words">{item.Name}</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">Unit: {item.Unit}</p>
+                </div>
+                <span className={`px-2.5 py-1 text-xs font-bold rounded-full shrink-0 ${item.CurrentStock > 20 ? 'bg-green-100 text-green-800' : item.CurrentStock > 0 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
+                  {item.CurrentStock} {item.Unit}
+                </span>
+              </div>
+              <div>
+                <button
+                  onClick={() => setShowRestockModal({ id: item.InventoryItemID, name: item.Name })}
+                  className="w-full min-h-[44px] flex items-center justify-center font-bold text-sm bg-olive/10 text-olive hover:bg-olive hover:text-white rounded-lg transition-colors py-2.5"
+                >
+                  Restock Item
+                </button>
+              </div>
+            </div>
+          ))}
+          {inventoryItems.length === 0 && (
+            <div className="p-8 text-center text-sm text-gray-500">
+              No inventory items found.
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Create Product Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="bg-white p-8 rounded-xl shadow-xl w-96 max-w-[90%]">
-            <h3 className="text-2xl font-bold mb-4 font-serif text-olive">New Inventory Item</h3>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white p-5 sm:p-8 rounded-xl shadow-xl w-full max-w-sm sm:max-w-md max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl sm:text-2xl font-bold mb-4 font-serif text-olive">New Inventory Item</h3>
             <form onSubmit={handleCreateItem}>
               <div className="space-y-4 mb-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Item Name</label>
-                  <input type="text" required value={createForm.name} onChange={e => setCreateForm({...createForm, name: e.target.value})} className="w-full mt-1 p-2 border rounded" />
+                  <input type="text" required value={createForm.name} onChange={e => setCreateForm({...createForm, name: e.target.value})} className="w-full mt-1 p-2.5 border rounded text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Unit</label>
-                  <input type="text" value={createForm.unit} onChange={e => setCreateForm({...createForm, unit: e.target.value})} className="w-full mt-1 p-2 border rounded" />
+                  <input type="text" value={createForm.unit} onChange={e => setCreateForm({...createForm, unit: e.target.value})} className="w-full mt-1 p-2.5 border rounded text-sm" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700">Initial Stock</label>
-                  <input type="number" required value={createForm.stock} onChange={e => setCreateForm({...createForm, stock: e.target.value})} className="w-full mt-1 p-2 border rounded" />
+                  <input type="number" required value={createForm.stock} onChange={e => setCreateForm({...createForm, stock: e.target.value})} className="w-full mt-1 p-2.5 border rounded text-sm" />
                 </div>
               </div>
-              <div className="flex gap-4">
-                <button type="button" onClick={() => setShowCreateModal(false)} className="flex-1 py-2 text-gray-600 font-bold border rounded hover:bg-gray-50">Cancel</button>
-                <button type="submit" className="flex-1 py-2 bg-olive text-white font-bold rounded hover:bg-olive-dark">Save</button>
+              <div className="flex gap-3">
+                <button type="button" onClick={() => setShowCreateModal(false)} className="flex-1 py-2.5 text-gray-600 font-bold border rounded hover:bg-gray-50 text-sm min-h-[44px]">Cancel</button>
+                <button type="submit" className="flex-1 py-2.5 bg-olive text-white font-bold rounded hover:bg-olive-dark text-sm min-h-[44px]">Save</button>
               </div>
             </form>
           </div>
@@ -151,10 +192,10 @@ export default function InventoryManagementPage() {
 
       {/* Restock Modal */}
       {showRestockModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="bg-white p-8 rounded-xl shadow-xl w-96 max-w-[90%]">
-            <h3 className="text-2xl font-bold mb-2 font-serif text-olive">Restock Inventory</h3>
-            <p className="text-gray-600 mb-4 font-bold">{showRestockModal.name}</p>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white p-5 sm:p-8 rounded-xl shadow-xl w-full max-w-sm sm:max-w-md max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl sm:text-2xl font-bold mb-2 font-serif text-olive">Restock Inventory</h3>
+            <p className="text-gray-600 mb-4 font-bold text-sm sm:text-base">{showRestockModal.name}</p>
             <form onSubmit={handleRestock}>
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Amount to Add</label>
@@ -164,12 +205,12 @@ export default function InventoryManagementPage() {
                   required
                   value={restockAmount} 
                   onChange={e => setRestockAmount(e.target.value)} 
-                  className="w-full p-2 border rounded focus:ring-olive" 
+                  className="w-full p-2.5 border rounded focus:ring-olive text-sm" 
                 />
               </div>
-              <div className="flex gap-4">
-                <button type="button" onClick={() => setShowRestockModal(null)} className="flex-1 py-2 text-gray-600 font-bold border rounded hover:bg-gray-50">Cancel</button>
-                <button type="submit" className="flex-1 py-2 bg-olive text-white font-bold rounded hover:bg-olive-dark">Restock</button>
+              <div className="flex gap-3">
+                <button type="button" onClick={() => setShowRestockModal(null)} className="flex-1 py-2.5 text-gray-600 font-bold border rounded hover:bg-gray-50 text-sm min-h-[44px]">Cancel</button>
+                <button type="submit" className="flex-1 py-2.5 bg-olive text-white font-bold rounded hover:bg-olive-dark text-sm min-h-[44px]">Restock</button>
               </div>
             </form>
           </div>

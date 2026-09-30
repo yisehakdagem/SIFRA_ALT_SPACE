@@ -8,6 +8,7 @@ export default function CafePOSPage() {
   const [tabs, setTabs] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [mobileView, setMobileView] = useState<"tabs" | "menu" | "cart">("menu");
 
   // Checkout states
   const [showCheckout, setShowCheckout] = useState(false);
@@ -65,6 +66,7 @@ export default function CafePOSPage() {
       setActiveTab(newTab);
       setShowNewTabModal(false);
       setNewTabName("");
+      setMobileView("menu");
       showToastMessage("Tab created successfully!", "success");
     } else {
       showToastMessage("Failed to create tab.");
@@ -218,110 +220,195 @@ export default function CafePOSPage() {
     );
   };
 
-  if (loading) return <div>Loading POS...</div>;
+  if (loading) return <div className="p-4 text-text-muted">Loading POS...</div>;
 
   return (
-    <div className="flex h-[calc(100vh-6rem)] gap-6 overflow-hidden relative">
+    <div className="flex flex-col lg:flex-row min-h-0 lg:h-[calc(100vh-6rem)] gap-4 lg:gap-6 lg:overflow-hidden relative">
       {/* Toast Notification */}
       {toast && (
         <div
-          className={`absolute top-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg shadow-xl z-50 text-white font-bold transition-all duration-300 max-w-[90vw] sm:max-w-md break-words min-w-0 [overflow-wrap:anywhere] [word-break:break-word] ${toast.type === "success" ? "bg-green-600" : "bg-red-500"}`}
+          className={`fixed lg:absolute top-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-lg shadow-xl z-50 text-white font-bold transition-all duration-300 max-w-[90vw] sm:max-w-md break-words min-w-0 [overflow-wrap:anywhere] [word-break:break-word] ${toast.type === "success" ? "bg-green-600" : "bg-red-500"}`}
         >
           {toast.message}
         </div>
       )}
 
-      {/* Left Sidebar: Tabs */}
-      <div className="w-64 bg-white p-4 rounded-lg shadow flex flex-col">
+      {/* Mobile View Switcher (Orders / Menu / Cart) */}
+      <div className="lg:hidden flex items-center bg-white p-1 rounded-xl border border-gray-200 shadow-xs shrink-0">
+        <button
+          onClick={() => setMobileView("tabs")}
+          className={`flex-1 py-2.5 px-2 text-xs font-bold rounded-lg transition-all text-center min-h-[44px] flex items-center justify-center ${mobileView === "tabs" ? "bg-olive text-white shadow-xs" : "text-gray-600 hover:bg-gray-100"}`}
+        >
+          Orders ({tabs.length})
+        </button>
+        <button
+          onClick={() => setMobileView("menu")}
+          className={`flex-1 py-2.5 px-2 text-xs font-bold rounded-lg transition-all text-center min-h-[44px] flex items-center justify-center ${mobileView === "menu" ? "bg-olive text-white shadow-xs" : "text-gray-600 hover:bg-gray-100"}`}
+        >
+          Menu ({products.length})
+        </button>
+        <button
+          onClick={() => setMobileView("cart")}
+          className={`flex-1 py-2.5 px-2 text-xs font-bold rounded-lg transition-all text-center min-h-[44px] flex items-center justify-center gap-1 ${mobileView === "cart" ? "bg-olive text-white shadow-xs" : "text-gray-600 hover:bg-gray-100"}`}
+        >
+          <span>Cart ({activeTab?.OrderItems?.length || 0})</span>
+          {activeTab && calculateTotal(activeTab) > 0 && (
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${mobileView === "cart" ? "bg-white/20 text-white" : "bg-gold/20 text-olive"} font-bold`}>
+              {calculateTotal(activeTab)} ETB
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Left Column: Tabs */}
+      <div className={`${mobileView === "tabs" ? "flex" : "hidden"} lg:flex w-full lg:w-64 bg-white p-4 rounded-lg shadow flex-col shrink-0`}>
         <button
           onClick={() => setShowNewTabModal(true)}
-          className="w-full bg-olive text-white py-3 rounded-lg font-bold hover:bg-olive-dark mb-4 transition-colors"
+          className="w-full min-h-[44px] bg-olive text-white py-3 rounded-lg font-bold hover:bg-olive-dark mb-4 transition-colors"
         >
           + New Order
         </button>
-        <div className="flex-1 overflow-y-auto space-y-2">
+        <div className="flex-1 overflow-y-auto space-y-2 max-h-[60vh] lg:max-h-none">
           {tabs.map((tab) => (
             <button
               key={tab.OrderID}
-              onClick={() => setActiveTab(tab)}
-              className={`w-full text-left p-4 rounded-lg transition-colors border ${activeTab?.OrderID === tab.OrderID ? "bg-gold-light/20 border-gold shadow-sm" : "border-gray-100 hover:bg-gray-50"}`}
+              onClick={() => {
+                setActiveTab(tab);
+                setMobileView("menu");
+              }}
+              className={`w-full text-left p-4 rounded-lg transition-colors border min-h-[56px] ${activeTab?.OrderID === tab.OrderID ? "bg-gold-light/20 border-gold shadow-sm" : "border-gray-100 hover:bg-gray-50"}`}
             >
               <div className="font-bold text-gray-900">
                 {tab.OrderName || "Unknown Order"}
               </div>
               <div className="text-sm text-gray-500 mt-1">
-                {calculateTotal(tab)} ETB {tab.OrderItems?.length || 0} items
+                {calculateTotal(tab)} ETB • {tab.OrderItems?.length || 0} items
               </div>
             </button>
           ))}
           {tabs.length === 0 && (
-            <p className="text-gray-400 text-center mt-4">No active orders</p>
+            <p className="text-gray-400 text-center mt-4 text-sm">No active orders</p>
           )}
         </div>
       </div>
 
       {/* Middle: Products Grid */}
-      <div className="flex-1 bg-white p-6 rounded-lg shadow overflow-y-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-900">Menu Items</h2>
-          {activeTab && (
-            <span className="bg-olive/10 text-olive px-4 py-1 rounded-full font-bold">
-              Editing: {activeTab.OrderName}
+      <div className={`${mobileView === "menu" ? "flex" : "hidden"} lg:flex flex-1 bg-white p-4 sm:p-6 rounded-lg shadow flex-col overflow-y-auto`}>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 sm:mb-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Menu Items</h2>
+          {activeTab ? (
+            <div className="flex items-center gap-2">
+              <span className="bg-olive/10 text-olive text-xs sm:text-sm px-3 py-1 rounded-full font-bold">
+                Editing: {activeTab.OrderName}
+              </span>
+              <button
+                onClick={() => setMobileView("cart")}
+                className="lg:hidden text-xs bg-gold text-olive font-bold px-3 py-1 rounded-full"
+              >
+                View Cart ({activeTab.OrderItems?.length || 0})
+              </button>
+            </div>
+          ) : (
+            <span className="text-xs text-text-muted bg-gray-100 px-3 py-1 rounded-full">
+              No order selected — tap below to start
             </span>
           )}
         </div>
-        <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
+
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3 gap-3 sm:gap-4 flex-1">
           {products.map((p) => (
             <button
               key={p.ProductID}
               onClick={() => addToTab(p)}
-              className={`p-4 border rounded-xl text-left transition-all hover:border-gold hover:shadow-md cursor-pointer`}
+              className="p-3 sm:p-4 border rounded-xl text-left transition-all hover:border-gold hover:shadow-md cursor-pointer min-h-[76px] flex flex-col justify-between active:scale-[0.98] bg-white"
             >
-              <div className="font-bold text-lg text-gray-900">
+              <div className="font-bold text-sm sm:text-base text-gray-900 line-clamp-2">
                 {p.ProductName}
               </div>
-              <div className="text-gray-500 text-sm mt-1">
+              <div className="text-gray-500 text-xs sm:text-sm mt-1 font-semibold text-accent-gold">
                 {p.SellingPrice} ETB
               </div>
             </button>
           ))}
         </div>
+
+        {/* Mobile Sticky Order Bar on Menu View */}
+        {activeTab && (
+          <div className="lg:hidden sticky bottom-0 bg-primary-dark text-white p-3 rounded-xl mt-4 shadow-lg flex items-center justify-between z-10">
+            <div>
+              <p className="text-xs text-white/70 font-medium">Order: {activeTab.OrderName}</p>
+              <p className="font-bold text-accent-gold text-sm">{calculateTotal(activeTab)} ETB ({activeTab.OrderItems?.length || 0} items)</p>
+            </div>
+            <button
+              onClick={() => setMobileView("cart")}
+              className="bg-accent-gold text-primary-dark font-bold text-xs px-4 py-2 rounded-lg hover:opacity-90 active:scale-95 transition-all"
+            >
+              Checkout Cart →
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Right Sidebar: Current Tab */}
-      <div className="w-80 bg-white p-6 rounded-lg shadow flex flex-col relative">
-        <h2 className="text-xl font-bold mb-4 border-b pb-2">
-          {activeTab ? `Order: ${activeTab.OrderName}` : "No Order Selected"}
-        </h2>
+      {/* Right Column: Current Tab / Order Cart */}
+      <div className={`${mobileView === "cart" ? "flex" : "hidden"} lg:flex w-full lg:w-80 bg-white p-4 sm:p-6 rounded-lg shadow flex-col relative shrink-0`}>
+        <div className="flex items-center justify-between border-b pb-2 mb-4">
+          <h2 className="text-lg sm:text-xl font-bold">
+            {activeTab ? `Order: ${activeTab.OrderName}` : "No Order Selected"}
+          </h2>
+          {activeTab && (
+            <button
+              onClick={() => setMobileView("menu")}
+              className="lg:hidden text-xs text-accent-gold font-bold hover:underline"
+            >
+              + Add More Items
+            </button>
+          )}
+        </div>
 
-        <div className="flex-1 overflow-y-auto space-y-4">
+        <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 max-h-[50vh] lg:max-h-none">
           {!activeTab ? (
-            <div className="text-gray-400 text-center mt-10">
-              Select an order from the left
+            <div className="text-gray-400 text-center py-10 text-sm">
+              <p className="mb-3">Select an order from the list or create a new order.</p>
+              <button
+                onClick={() => {
+                  setMobileView("tabs");
+                  setShowNewTabModal(true);
+                }}
+                className="lg:hidden bg-olive text-white px-4 py-2 rounded-lg font-bold text-xs"
+              >
+                + Create New Order
+              </button>
             </div>
           ) : (activeTab.OrderItems || []).length === 0 ? (
-            <div className="text-gray-400 text-center mt-10">
-              Order is empty. Add items from the menu.
+            <div className="text-gray-400 text-center py-10 text-sm">
+              <p className="mb-3">Order is empty. Add items from the menu.</p>
+              <button
+                onClick={() => setMobileView("menu")}
+                className="lg:hidden bg-olive text-white px-4 py-2 rounded-lg font-bold text-xs"
+              >
+                Browse Menu
+              </button>
             </div>
           ) : (
             activeTab.OrderItems.map((item: any, index: number) => (
               <div
                 key={item.OrderItemID ?? `${item.ProductID}-${index}`}
-                className="flex justify-between items-center border-b pb-2"
+                className="flex justify-between items-center border-b pb-2 text-sm"
               >
-                <div>
-                  <div className="font-semibold text-gray-900">
+                <div className="min-w-0 pr-2">
+                  <div className="font-semibold text-gray-900 truncate">
                     {item.Product.ProductName}
                   </div>
-                  <div className="text-sm text-gray-500">
-                    {item.Product.SellingPrice} ETB x {item.Quantity}
+                  <div className="text-xs text-gray-500">
+                    {item.Product.SellingPrice} ETB × {item.Quantity}
                   </div>
                 </div>
-                <div className="font-bold text-gray-900 flex items-center gap-4">
-                  <span>{item.Product.SellingPrice * item.Quantity}</span>
+                <div className="font-bold text-gray-900 flex items-center gap-3 shrink-0">
+                  <span>{item.Product.SellingPrice * item.Quantity} ETB</span>
                   <button
                     onClick={() => removeFromTab(item.ProductID)}
-                    className="text-red-500 hover:text-red-700 text-sm font-bold bg-red-50 w-6 h-6 rounded-full flex items-center justify-center cursor-pointer"
+                    className="text-red-500 hover:text-red-700 font-bold bg-red-50 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+                    aria-label={`Remove ${item.Product.ProductName}`}
                   >
                     ×
                   </button>
@@ -331,15 +418,15 @@ export default function CafePOSPage() {
           )}
         </div>
 
-        <div className="pt-6 border-t mt-4">
-          <div className="flex justify-between items-center text-xl font-bold mb-6">
+        <div className="pt-4 border-t mt-4">
+          <div className="flex justify-between items-center text-lg sm:text-xl font-bold mb-4 sm:mb-6">
             <span>Total:</span>
-            <span className="text-gold">{calculateTotal(activeTab)} ETB</span>
+            <span className="text-accent-gold">{calculateTotal(activeTab)} ETB</span>
           </div>
           <button
             onClick={handleCheckoutInit}
             disabled={!activeTab || (activeTab.OrderItems || []).length === 0}
-            className="w-full bg-olive text-white py-4 rounded-xl font-bold text-lg hover:bg-olive-dark disabled:opacity-50 transition-colors"
+            className="w-full bg-olive text-white py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg hover:bg-olive-dark disabled:opacity-50 transition-colors shadow-sm"
           >
             Checkout Order
           </button>
@@ -347,8 +434,8 @@ export default function CafePOSPage() {
 
         {/* Checkout Overlay Modal */}
         {showCheckout && (
-          <div className="absolute inset-0 bg-white/95 backdrop-blur-sm z-10 flex flex-col p-6 rounded-lg border border-gray-200">
-            <h3 className="text-2xl font-bold mb-6 text-center">
+          <div className="fixed inset-0 lg:absolute lg:inset-0 bg-white/98 z-50 lg:z-10 flex flex-col p-4 sm:p-6 lg:rounded-lg border border-gray-200 overflow-y-auto">
+            <h3 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-center">
               Complete Payment
             </h3>
 
@@ -358,41 +445,41 @@ export default function CafePOSPage() {
                   setCheckoutMethod("Cash");
                   setQrCodeData(null);
                 }}
-                className={`flex-1 py-3 rounded-lg font-bold border-2 transition-all ${checkoutMethod === "Cash" ? "border-olive bg-olive/10 text-olive" : "border-gray-200 text-gray-500"}`}
+                className={`flex-1 py-3 rounded-lg font-bold border-2 transition-all min-h-[44px] ${checkoutMethod === "Cash" ? "border-olive bg-olive/10 text-olive" : "border-gray-200 text-gray-500"}`}
               >
                 Cash
               </button>
               <button
                 onClick={() => setCheckoutMethod("Chapa")}
-                className={`flex-1 py-3 rounded-lg font-bold border-2 transition-all ${checkoutMethod === "Chapa" ? "border-olive bg-olive/10 text-olive" : "border-gray-200 text-gray-500"}`}
+                className={`flex-1 py-3 rounded-lg font-bold border-2 transition-all min-h-[44px] ${checkoutMethod === "Chapa" ? "border-olive bg-olive/10 text-olive" : "border-gray-200 text-gray-500"}`}
               >
                 Chapa (Digital)
               </button>
             </div>
 
             {checkoutMethod === "Chapa" ? (
-              <div className="flex-1 flex flex-col items-center justify-center">
+              <div className="flex-1 flex flex-col items-center justify-center py-4">
                 {!qrCodeData ? (
                   <button
                     onClick={processPayment}
-                    className="bg-[#00A859] text-white px-6 py-3 rounded-lg font-bold shadow-md hover:bg-[#008f4c]"
+                    className="bg-[#00A859] text-white px-6 py-3.5 rounded-lg font-bold shadow-md hover:bg-[#008f4c] min-h-[44px] text-sm sm:text-base"
                   >
                     Generate Chapa Link
                   </button>
                 ) : (
-                  <div className="text-center">
+                  <div className="text-center w-full max-w-xs mx-auto">
                     <p className="font-bold text-gray-900 mb-4">
                       Customer: Scan to Pay
                     </p>
                     <img
                       src={qrCodeData}
                       alt="Chapa QR"
-                      className="mx-auto border p-2 rounded-xl shadow-sm mb-6"
+                      className="mx-auto border p-2 rounded-xl shadow-sm mb-6 max-w-[200px] w-full"
                     />
                     <button
                       onClick={verifyChapaPayment}
                       disabled={verifying}
-                      className="w-full bg-olive text-white py-3 rounded-lg font-bold disabled:opacity-50"
+                      className="w-full bg-olive text-white py-3.5 rounded-lg font-bold disabled:opacity-50 min-h-[44px]"
                     >
                       {verifying ? "Verifying..." : "Verify Payment"}
                     </button>
@@ -400,10 +487,10 @@ export default function CafePOSPage() {
                 )}
               </div>
             ) : (
-              <div className="flex-1 flex flex-col justify-end">
+              <div className="flex-1 flex flex-col justify-end py-4">
                 <button
                   onClick={processPayment}
-                  className="w-full bg-olive text-white py-4 rounded-xl font-bold text-lg"
+                  className="w-full bg-olive text-white py-3.5 sm:py-4 rounded-xl font-bold text-base sm:text-lg min-h-[44px]"
                 >
                   Confirm Cash Received
                 </button>
@@ -412,7 +499,7 @@ export default function CafePOSPage() {
 
             <button
               onClick={() => setShowCheckout(false)}
-              className="mt-4 w-full py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-lg"
+              className="mt-4 w-full py-3 text-gray-500 font-bold hover:bg-gray-50 rounded-lg min-h-[44px]"
             >
               Cancel
             </button>
@@ -422,9 +509,9 @@ export default function CafePOSPage() {
 
       {/* New Tab Modal */}
       {showNewTabModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-          <div className="bg-white p-8 rounded-xl shadow-xl w-96 max-w-[90%]">
-            <h3 className="text-2xl font-bold mb-4 font-serif text-olive">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white p-6 sm:p-8 rounded-xl shadow-xl w-full max-w-sm">
+            <h3 className="text-xl sm:text-2xl font-bold mb-4 font-serif text-olive">
               Create New Order
             </h3>
             <form onSubmit={handleCreateTabSubmit}>
@@ -439,20 +526,20 @@ export default function CafePOSPage() {
                   value={newTabName}
                   onChange={(e) => setNewTabName(e.target.value)}
                   placeholder="e.g. Table 4"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-olive focus:border-olive"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-olive focus:border-olive text-sm"
                 />
               </div>
-              <div className="flex gap-4">
+              <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => setShowNewTabModal(false)}
-                  className="flex-1 py-3 text-gray-600 font-bold border border-gray-200 rounded-lg hover:bg-gray-50"
+                  className="flex-1 py-3 text-gray-600 font-bold border border-gray-200 rounded-lg hover:bg-gray-50 text-sm"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-3 bg-olive text-white font-bold rounded-lg hover:bg-olive-dark"
+                  className="flex-1 py-3 bg-olive text-white font-bold rounded-lg hover:bg-olive-dark text-sm"
                 >
                   Create Order
                 </button>

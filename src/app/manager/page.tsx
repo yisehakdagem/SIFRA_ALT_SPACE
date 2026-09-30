@@ -91,31 +91,31 @@ export default async function ManagerDashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+        <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
           Manager Dashboard
         </h1>
         <p className="text-text-muted text-sm">Today&apos;s snapshot and quick access to key operations.</p>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {stats.map(({ icon: Icon, label, value, color, bg, danger }) => (
           <div
             key={label}
-            className={`bg-white rounded-[12px] p-6 border ${danger ? "border-l-4" : "border"} border-border-color`}
+            className={`bg-white rounded-[12px] p-4 sm:p-6 border ${danger ? "border-l-4" : "border"} border-border-color`}
             style={{
               boxShadow: "0 2px 8px rgba(53,34,20,0.05)",
               borderLeftColor: danger ? "#C65911" : undefined,
             }}
           >
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: bg }}>
+            <div className="flex items-center gap-3 mb-2 sm:mb-3">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: bg }}>
                 <Icon className="w-5 h-5" style={{ color }} strokeWidth={1.5} />
               </div>
             </div>
             <p className="text-xs font-semibold text-text-muted uppercase tracking-wide mb-1">{label}</p>
             <p
-              className="text-2xl font-bold"
+              className="text-xl sm:text-2xl font-bold break-words"
               style={{ color: danger ? "#C65911" : "#352214" }}
             >
               {value}
@@ -127,19 +127,19 @@ export default async function ManagerDashboardPage() {
       {/* Quick Action Cards */}
       <div>
         <h2 className="font-serif font-bold text-primary-dark text-lg mb-4">Quick Access</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
           {quickActions.map(({ href, label, icon: Icon, desc }) => (
             <Link
               key={href}
               href={href}
-              className="bg-white rounded-[12px] p-6 border border-border-color hover:shadow-soft-md transition-all group flex flex-col items-center text-center"
+              className="bg-white rounded-[12px] p-4 sm:p-6 border border-border-color hover:shadow-soft-md transition-all group flex flex-col items-center text-center"
               style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
             >
               <div
-                className="w-14 h-14 rounded-full flex items-center justify-center mb-4 group-hover:scale-105 transition-transform"
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-105 transition-transform"
                 style={{ background: "rgba(212,163,89,0.10)" }}
               >
-                <Icon className="w-7 h-7" style={{ color: "#D4A359" }} strokeWidth={1.5} />
+                <Icon className="w-6 h-6 sm:w-7 sm:h-7" style={{ color: "#D4A359" }} strokeWidth={1.5} />
               </div>
               <h3 className="font-serif font-bold text-primary-dark text-base mb-1">{label}</h3>
               <p className="text-xs text-text-muted">{desc}</p>

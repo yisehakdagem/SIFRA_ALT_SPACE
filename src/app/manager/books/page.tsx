@@ -97,14 +97,14 @@ export default function BookManagementPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+          <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
             Book Management
           </h1>
           <p className="text-text-muted text-sm">Manage the library&apos;s book catalog and copies.</p>
         </div>
         <Link
           href="/manager/books/add"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90 shrink-0"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90 shrink-0 min-h-[44px]"
           style={{ background: "#352214", color: "#FFFFFF" }}
         >
           <Plus className="w-4 h-4" />
@@ -113,22 +113,23 @@ export default function BookManagementPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="relative max-w-md">
+      <div className="relative w-full max-w-full sm:max-w-md">
         <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
         <input
           type="text"
           placeholder="Filter catalog by title, author, category, or ISBN..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 text-xs bg-white border border-border-color rounded-[8px] focus:outline-none focus:ring-1 focus:ring-accent-gold shadow-xs"
+          className="w-full pl-10 pr-4 py-2.5 text-sm sm:text-xs bg-white border border-border-color rounded-[8px] focus:outline-none focus:ring-1 focus:ring-accent-gold shadow-xs min-h-[44px]"
         />
       </div>
 
       <div
-        className="bg-white rounded-[12px] border border-border-color overflow-hidden p-6"
+        className="bg-white rounded-[12px] border border-border-color overflow-hidden p-4 sm:p-6"
         style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
       >
-        <div className="overflow-x-auto">
+        {/* Desktop Table (Preserved exactly as-is on md:) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full">
             <thead>
               <tr style={{ background: "#F7F4EE", borderBottom: "1px solid #E0DCD3" }}>
@@ -205,6 +206,70 @@ export default function BookManagementPage() {
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Book Cards */}
+        <div className="md:hidden space-y-3">
+          {paginatedBooks.map((book) => {
+            const available = book.Copies.filter((c) => c.Status === "Available").length;
+            return (
+              <div
+                key={book.BookID}
+                className="bg-primary-light/40 rounded-[10px] p-4 border border-border-color space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-serif font-bold text-base text-primary-dark break-words">{book.Title}</h3>
+                    <p className="text-xs text-text-muted mt-0.5">by {book.Author}</p>
+                  </div>
+                  <span
+                    className="badge text-[11px] shrink-0"
+                    style={
+                      available > 0
+                        ? { background: "#E2F0D9", color: "#385723" }
+                        : { background: "#FCE4D6", color: "#C65911" }
+                    }
+                  >
+                    {available} / {book.Copies.length}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2 text-xs text-text-muted">
+                  {book.Category && (
+                    <span className="bg-white px-2 py-0.5 rounded border border-border-color/60 text-primary-dark">
+                      {book.Category.CategoryName}
+                    </span>
+                  )}
+                  {book.ISBN && (
+                    <span className="bg-white px-2 py-0.5 rounded border border-border-color/60 font-mono">
+                      ISBN: {book.ISBN}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-1 border-t border-border-color/60">
+                  <Link
+                    href={`/manager/books/${book.BookID}`}
+                    className="flex-1 min-h-[40px] flex items-center justify-center gap-1.5 text-xs font-bold rounded-[6px] border border-border-color bg-white text-primary-dark hover:bg-gray-50 transition-colors"
+                  >
+                    <Pencil className="w-3.5 h-3.5 text-accent-gold" /> Edit Book
+                  </Link>
+                  <button
+                    onClick={() => handleDeleteClick(book.BookID)}
+                    className="flex-1 min-h-[40px] flex items-center justify-center gap-1.5 text-xs font-bold rounded-[6px] border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" /> Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {filteredBooks.length === 0 && (
+            <div className="py-8 text-center">
+              <BookOpen className="w-10 h-10 text-border-color mx-auto mb-2" strokeWidth={1} />
+              <p className="text-sm text-text-muted">No books found in catalog.</p>
+            </div>
+          )}
         </div>
 
         {/* Pagination Controls */}

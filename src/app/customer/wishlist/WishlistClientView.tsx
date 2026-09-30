@@ -43,18 +43,28 @@ export default function WishlistClientView({ initialItems }: { initialItems: any
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
           {/* Cover */}
-          <div className="relative h-48 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden">
+          <div className="relative h-44 sm:h-48 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden">
             {item.Book.CoverImage ? (
               <img
                 src={item.Book.CoverImage}
                 alt={item.Book.Title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-300"
               />
             ) : (
               <BookOpen className="w-12 h-12 text-accent-gold opacity-30" strokeWidth={1} />
             )}
-            {/* Remove overlay */}
-            <div className="absolute inset-0 bg-primary-dark/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+
+            {/* Mobile Remove button (Always accessible on touch) */}
+            <button
+              onClick={() => handleRemove(item.WishlistID)}
+              className="md:hidden absolute top-2.5 right-2.5 z-10 bg-white/95 text-red-600 p-2 rounded-full shadow-md min-w-[36px] min-h-[36px] flex items-center justify-center hover:bg-red-50 active:scale-95 transition-all"
+              aria-label={`Remove ${item.Book.Title} from wishlist`}
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {/* Desktop Remove overlay (Preserved exactly as-is on md:) */}
+            <div className="hidden md:flex absolute inset-0 bg-primary-dark/50 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center">
               <button
                 onClick={() => handleRemove(item.WishlistID)}
                 className="flex items-center gap-1.5 bg-white text-red-600 px-4 py-2 rounded-[6px] text-sm font-semibold hover:bg-red-50 transition-colors"

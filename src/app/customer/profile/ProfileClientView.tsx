@@ -84,7 +84,7 @@ export default function ProfileClientView({ initialUser }: { initialUser: any })
         <button 
           type="submit" 
           disabled={loading}
-          className="px-8 py-3 bg-olive text-white font-bold rounded-lg hover:bg-olive-dark transition-colors shadow-sm disabled:opacity-50"
+          className="w-full sm:w-auto px-8 py-3.5 sm:py-3 bg-olive text-white font-bold rounded-lg hover:bg-olive-dark transition-colors shadow-sm disabled:opacity-50 text-sm sm:text-base text-center"
         >
           {loading ? "Saving..." : "Save Changes"}
         </button>

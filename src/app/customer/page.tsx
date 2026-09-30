@@ -59,29 +59,29 @@ export default async function CustomerDashboardPage() {
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Header */}
       <div>
-        <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+        <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
           Welcome back, {user.name}!
         </h1>
         <p className="text-text-muted text-sm">Here is an overview of your account activity.</p>
       </div>
 
       {/* Stat Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
         {statCards.map(({ href, icon: Icon, label, value, color, bg, isText }) => (
           <Link
             key={href}
             href={href}
-            className="bg-white rounded-[12px] p-6 border border-border-color hover:shadow-soft-md transition-all group"
+            className="bg-white rounded-[12px] p-5 sm:p-6 border border-border-color hover:shadow-soft-md transition-all group"
             style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
           >
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: bg }}>
+            <div className="flex items-center gap-3 mb-3 sm:mb-4">
+              <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ background: bg }}>
                 <Icon className="w-5 h-5" style={{ color }} strokeWidth={1.5} />
               </div>
-              <h3 className="text-sm font-semibold text-text-muted uppercase tracking-wide">{label}</h3>
+              <h3 className="text-xs sm:text-sm font-semibold text-text-muted uppercase tracking-wide">{label}</h3>
             </div>
             <p
-              className={`font-bold text-primary-dark ${isText ? "text-base leading-snug" : "text-3xl"}`}
+              className={`font-bold text-primary-dark break-words ${isText ? "text-base sm:text-lg leading-snug" : "text-2xl sm:text-3xl"}`}
             >
               {value}
             </p>
@@ -92,7 +92,7 @@ export default async function CustomerDashboardPage() {
       {/* Event Reminder Banner */}
       {nextEvent && (
         <div
-          className="rounded-[12px] p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border"
+          className="rounded-[12px] p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border"
           style={{
             background: "rgba(212,163,89,0.08)",
             borderColor: "rgba(212,163,89,0.25)",
@@ -104,10 +104,10 @@ export default async function CustomerDashboardPage() {
               <p className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: "#D4A359" }}>
                 Upcoming Event Reminder
               </p>
-              <h4 className="font-serif font-bold text-primary-dark text-lg">
+              <h4 className="font-serif font-bold text-primary-dark text-base sm:text-lg">
                 {nextEvent.Event.Title}
               </h4>
-              <p className="text-text-muted text-sm mt-0.5">
+              <p className="text-text-muted text-xs sm:text-sm mt-0.5">
                 {new Date(nextEvent.Event.EventDate).toLocaleDateString("en-US", {
                   weekday: "long",
                   year: "numeric",
@@ -120,7 +120,7 @@ export default async function CustomerDashboardPage() {
           </div>
           <Link
             href={`/events/${nextEvent.EventID}`}
-            className="shrink-0 px-5 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90"
+            className="w-full sm:w-auto text-center shrink-0 px-5 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90"
             style={{ background: "#D4A359", color: "#352214" }}
           >
             View Details

@@ -210,29 +210,29 @@ export default function ManagerReportsPage() {
   };
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 sm:space-y-8 pb-12 min-w-0 max-w-full">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+          <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
             Manager Reports & Analytics
           </h1>
-          <p className="text-text-muted text-sm">
+          <p className="text-text-muted text-xs sm:text-sm">
             Operational analytics for café sales, library borrowings, inventory health, and events.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <button
             onClick={fetchReports}
-            className="p-2.5 rounded-[8px] border border-border-color bg-white hover:bg-gray-50 transition-colors text-text-muted"
+            className="p-2.5 rounded-[8px] border border-border-color bg-white hover:bg-gray-50 transition-colors text-text-muted shrink-0 min-h-[40px] flex items-center justify-center"
             title="Refresh Data"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-accent-gold" : ""}`} />
           </button>
 
           {/* Time Filter Buttons */}
-          <div className="bg-white border border-border-color rounded-[8px] p-1 flex items-center gap-1 shadow-sm">
+          <div className="bg-white border border-border-color rounded-[8px] p-1 flex items-center gap-1 shadow-sm overflow-x-auto max-w-full">
             {(
               [
                 { id: "all", label: "All Time" },
@@ -244,7 +244,7 @@ export default function ManagerReportsPage() {
               <button
                 key={item.id}
                 onClick={() => setTimeRange(item.id)}
-                className={`px-3 py-1.5 rounded-[6px] text-xs font-semibold transition-all ${
+                className={`px-3 py-1.5 rounded-[6px] text-xs font-semibold transition-all whitespace-nowrap ${
                   timeRange === item.id
                     ? "bg-[#352214] text-white shadow-xs"
                     : "text-text-muted hover:text-primary-dark"
@@ -260,9 +260,9 @@ export default function ManagerReportsPage() {
       <ErrorAlert error={error} />
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         <div
-          className="bg-white rounded-[12px] p-5 border border-border-color relative overflow-hidden"
+          className="bg-white rounded-[12px] p-4 sm:p-5 border border-border-color relative overflow-hidden"
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
           <div className="flex items-center justify-between mb-3">
@@ -285,7 +285,7 @@ export default function ManagerReportsPage() {
         </div>
 
         <div
-          className="bg-white rounded-[12px] p-5 border border-border-color relative overflow-hidden"
+          className="bg-white rounded-[12px] p-4 sm:p-5 border border-border-color relative overflow-hidden"
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
           <div className="flex items-center justify-between mb-3">
@@ -312,7 +312,7 @@ export default function ManagerReportsPage() {
         </div>
 
         <div
-          className="bg-white rounded-[12px] p-5 border border-border-color relative overflow-hidden"
+          className="bg-white rounded-[12px] p-4 sm:p-5 border border-border-color relative overflow-hidden"
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
           <div className="flex items-center justify-between mb-3">
@@ -343,7 +343,7 @@ export default function ManagerReportsPage() {
         </div>
 
         <div
-          className="bg-white rounded-[12px] p-5 border border-border-color relative overflow-hidden"
+          className="bg-white rounded-[12px] p-4 sm:p-5 border border-border-color relative overflow-hidden"
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
           <div className="flex items-center justify-between mb-3">
@@ -363,10 +363,10 @@ export default function ManagerReportsPage() {
       </div>
 
       {/* Tabs & Toolbar */}
-      <div className="bg-white rounded-[16px] border border-border-color p-6 shadow-sm space-y-6">
+      <div className="bg-white rounded-[16px] border border-border-color p-4 sm:p-6 shadow-sm space-y-6">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
           {/* Section Navigation Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 max-w-full">
             {[
               { id: "overview", label: "Overview", icon: PackageCheck },
               { id: "sales", label: "Café Sales", icon: Coffee },
@@ -380,7 +380,7 @@ export default function ManagerReportsPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as TabType)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-[8px] text-xs font-bold transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-[8px] text-xs font-bold transition-colors whitespace-nowrap min-h-[38px] ${
                     isActive
                       ? "bg-[#D4A359] text-white shadow-xs"
                       : "text-text-muted hover:bg-gray-100 hover:text-primary-dark"
@@ -394,7 +394,7 @@ export default function ManagerReportsPage() {
           </div>
 
           {/* Search & CSV Export toolbar */}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="relative flex-1 sm:w-64">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
               <input
@@ -402,7 +402,7 @@ export default function ManagerReportsPage() {
                 placeholder="Search report data..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs border border-border-color rounded-[8px] bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-accent-gold"
+                className="w-full pl-9 pr-3 py-2 text-base sm:text-xs border border-border-color rounded-[8px] bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-accent-gold min-h-[40px] sm:min-h-0"
               />
             </div>
 
@@ -416,7 +416,7 @@ export default function ManagerReportsPage() {
                     ? exportInventoryCSV
                     : exportSalesCSV
                 }
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] text-xs font-semibold text-white transition-opacity hover:opacity-90 shadow-xs"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-[8px] text-xs font-semibold text-white transition-opacity hover:opacity-90 shadow-xs min-h-[40px] sm:min-h-0"
                 style={{ background: "#352214" }}
                 title="Export current view to CSV"
               >
@@ -561,7 +561,50 @@ export default function ManagerReportsPage() {
                   </button>
                 </div>
 
-                <div className="overflow-x-auto border border-border-color rounded-[10px]">
+                {/* Mobile Cards View */}
+                <div className="md:hidden space-y-3">
+                  {filteredOrders.length === 0 ? (
+                    <div className="p-6 text-center text-text-muted bg-gray-50 rounded-lg text-xs">
+                      No orders match your criteria.
+                    </div>
+                  ) : (
+                    filteredOrders.map((order) => (
+                      <div
+                        key={order.OrderID}
+                        className="bg-white p-4 rounded-xl border border-border-color shadow-xs space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[11px] text-gray-500">
+                            #{order.OrderID.slice(0, 8)}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                              order.Status === "Completed"
+                                ? "bg-green-100 text-green-800"
+                                : "bg-yellow-100 text-yellow-800"
+                            }`}
+                          >
+                            {order.Status}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <p className="font-bold text-primary-dark text-sm">
+                            {order.TabName || "Walk-in Customer"}
+                          </p>
+                          <p className="font-bold text-primary-dark text-sm">
+                            {order.TotalAmount} ETB
+                          </p>
+                        </div>
+                        <p className="text-[11px] text-text-muted">
+                          {new Date(order.OrderDate).toLocaleString()}
+                        </p>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto border border-border-color rounded-[10px]">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 text-text-muted uppercase tracking-wider font-semibold border-b border-border-color">
                       <tr>
@@ -630,7 +673,55 @@ export default function ManagerReportsPage() {
                   </button>
                 </div>
 
-                <div className="overflow-x-auto border border-border-color rounded-[10px]">
+                {/* Mobile Cards View */}
+                <div className="md:hidden space-y-3">
+                  {filteredBorrowings.length === 0 ? (
+                    <div className="p-6 text-center text-text-muted bg-gray-50 rounded-lg text-xs">
+                      No borrowings match your criteria.
+                    </div>
+                  ) : (
+                    filteredBorrowings.map((b) => {
+                      const isOverdue =
+                        b.Status === "Active" && b.DueDate && new Date(b.DueDate) < new Date();
+                      return (
+                        <div
+                          key={b.BorrowingID}
+                          className="bg-white p-4 rounded-xl border border-border-color shadow-xs space-y-2 text-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="font-bold text-primary-dark text-sm">
+                                {b.Copy?.Book?.Title || b.Book?.Title || "N/A"}
+                              </p>
+                              <p className="text-text-muted font-medium mt-0.5">
+                                {b.User?.FirstName} {b.User?.LastName}
+                              </p>
+                              <p className="text-[11px] text-gray-400 break-all">{b.User?.Email}</p>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                isOverdue
+                                  ? "bg-red-100 text-red-800"
+                                  : b.Status === "Returned"
+                                  ? "bg-gray-100 text-gray-800"
+                                  : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              {isOverdue ? "OVERDUE" : b.Status}
+                            </span>
+                          </div>
+                          <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-text-muted">
+                            <span>Borrowed: {b.BorrowedAt ? new Date(b.BorrowedAt).toLocaleDateString() : (b.BorrowDate ? new Date(b.BorrowDate).toLocaleDateString() : "N/A")}</span>
+                            <span>Due: {b.DueDate ? new Date(b.DueDate).toLocaleDateString() : "N/A"}</span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto border border-border-color rounded-[10px]">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 text-text-muted uppercase tracking-wider font-semibold border-b border-border-color">
                       <tr>
@@ -708,7 +799,49 @@ export default function ManagerReportsPage() {
                   </button>
                 </div>
 
-                <div className="overflow-x-auto border border-border-color rounded-[10px]">
+                {/* Mobile Cards View */}
+                <div className="md:hidden space-y-3">
+                  {filteredInventory.length === 0 ? (
+                    <div className="p-6 text-center text-text-muted bg-gray-50 rounded-lg text-xs">
+                      No inventory items match your search.
+                    </div>
+                  ) : (
+                    filteredInventory.map((item) => {
+                      const isLow = (item.CurrentStock || 0) < 20;
+                      return (
+                        <div
+                          key={item.ItemID}
+                          className="bg-white p-4 rounded-xl border border-border-color shadow-xs space-y-2 text-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <p className="font-bold text-primary-dark text-sm">{item.ItemName}</p>
+                              <span className="inline-block mt-0.5 px-2 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px]">
+                                {item.Category || "General"}
+                              </span>
+                            </div>
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                                isLow
+                                  ? "bg-red-100 text-red-800"
+                                  : "bg-green-100 text-green-800"
+                              }`}
+                            >
+                              {isLow ? "Low Stock Warning" : "In Stock"}
+                            </span>
+                          </div>
+                          <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+                            <span className="text-text-muted">Current Stock:</span>
+                            <span className="font-bold text-primary-dark">{item.CurrentStock} {item.Unit || "units"}</span>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto border border-border-color rounded-[10px]">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 text-text-muted uppercase tracking-wider font-semibold border-b border-border-color">
                       <tr>
@@ -769,7 +902,40 @@ export default function ManagerReportsPage() {
                   Event Registration Summary ({filteredEvents.length} events)
                 </h3>
 
-                <div className="overflow-x-auto border border-border-color rounded-[10px]">
+                {/* Mobile Cards View */}
+                <div className="md:hidden space-y-3">
+                  {filteredEvents.length === 0 ? (
+                    <div className="p-6 text-center text-text-muted bg-gray-50 rounded-lg text-xs">
+                      No events match your criteria.
+                    </div>
+                  ) : (
+                    filteredEvents.map((evt) => (
+                      <div
+                        key={evt.EventID}
+                        className="bg-white p-4 rounded-xl border border-border-color shadow-xs space-y-2 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-bold text-primary-dark text-sm">{evt.Title}</p>
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 shrink-0">
+                            {evt.Status || "Active"}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-text-muted">
+                          {new Date(evt.EventDate).toLocaleString()}
+                        </p>
+                        <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
+                          <span className="text-text-muted">Registrations:</span>
+                          <span className="font-bold text-primary-dark">
+                            {evt.RegisteredCount || 0} / {evt.Capacity || "∞"}
+                          </span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto border border-border-color rounded-[10px]">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 text-text-muted uppercase tracking-wider font-semibold border-b border-border-color">
                       <tr>

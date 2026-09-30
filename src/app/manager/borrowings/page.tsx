@@ -180,16 +180,16 @@ export default function BorrowingManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-start">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+          <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
             Checkout Desk
           </h1>
           <p className="text-text-muted text-sm">Manage book borrowings and returns.</p>
         </div>
         <button
           onClick={openCheckoutModal}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90"
+          className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90 min-h-[44px]"
           style={{ background: "#352214", color: "#FFFFFF" }}
         >
           <ArrowLeftRight className="w-4 h-4" />
@@ -201,7 +201,8 @@ export default function BorrowingManagementPage() {
         className="bg-white rounded-[12px] border border-border-color overflow-hidden"
         style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
       >
-        <table className="min-w-full">
+        {/* Desktop Table */}
+        <table className="min-w-full hidden md:table">
           <thead>
             <tr style={{ background: "#F7F4EE", borderBottom: "1px solid #E0DCD3" }}>
               {["Customer", "Book", "Time", "Status", "Action"].map((h, i) => (
@@ -258,10 +259,10 @@ export default function BorrowingManagementPage() {
                   {b.Status === "Active" ? (
                     <button
                       onClick={() => openReturnModal(b)}
-                      className="text-xs font-bold px-3 py-1 rounded-[4px] transition-opacity hover:opacity-80"
+                      className="text-xs font-bold px-3 py-1.5 rounded-[4px] transition-opacity hover:opacity-80 min-h-[32px]"
                       style={{ background: "rgba(212,163,89,0.15)", color: "#D4A359" }}
                     >
-                      Return & Pay
+                      Return &amp; Pay
                     </button>
                   ) : (
                     <span className="text-xs text-text-muted">Completed</span>
@@ -279,6 +280,80 @@ export default function BorrowingManagementPage() {
             )}
           </tbody>
         </table>
+
+        {/* Mobile Borrowings Card View */}
+        <div className="md:hidden divide-y divide-border-color">
+          {borrowings.map((b) => (
+            <div
+              key={b.BorrowingID}
+              className="p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-sm text-primary-dark truncate">
+                  {b.User ? `${b.User.FirstName} ${b.User.LastName}` : b.CustomerEmail || "Walk-in Guest"}
+                </span>
+                <span
+                  className="badge text-[11px] shrink-0"
+                  style={
+                    b.Status === "Active"
+                      ? { background: "#FCE4D6", color: "#C65911" }
+                      : { background: "#E2F0D9", color: "#385723" }
+                  }
+                >
+                  {b.Status}
+                </span>
+              </div>
+
+              <div className="text-xs">
+                <p className="font-semibold text-primary-dark text-sm">{b.Copy?.Book?.Title}</p>
+                <p className="text-text-muted font-mono mt-0.5">Barcode: {b.Copy?.Barcode}</p>
+              </div>
+
+              <div className="bg-primary-light/60 rounded-[8px] p-2.5 text-xs space-y-1">
+                <div className="flex justify-between">
+                  <span className="text-text-muted">Start:</span>
+                  <span className="font-medium text-primary-dark">
+                    {new Date(b.BorrowedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+                {b.ReturnedAt && (
+                  <div className="flex justify-between">
+                    <span className="text-text-muted">Returned:</span>
+                    <span className="font-medium text-primary-dark">
+                      {new Date(b.ReturnedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  </div>
+                )}
+                {b.AmountCharged != null && (
+                  <div className="flex justify-between pt-1 border-t border-border-color/50 font-bold">
+                    <span className="text-primary-dark">Fee:</span>
+                    <span className="text-accent-gold">{b.AmountCharged} Birr</span>
+                  </div>
+                )}
+              </div>
+
+              {b.Status === "Active" ? (
+                <button
+                  onClick={() => openReturnModal(b)}
+                  className="w-full min-h-[44px] flex items-center justify-center text-sm font-bold py-2.5 px-4 rounded-[6px] transition-colors shadow-xs"
+                  style={{ background: "#D4A359", color: "#352214" }}
+                >
+                  Return &amp; Pay
+                </button>
+              ) : (
+                <div className="text-center text-xs text-text-muted py-1 font-semibold">
+                  Session Completed
+                </div>
+              )}
+            </div>
+          ))}
+          {borrowings.length === 0 && (
+            <div className="p-8 text-center text-sm text-text-muted">
+              <BookOpen className="w-10 h-10 text-border-color mx-auto mb-2" strokeWidth={1} />
+              No borrowing records found.
+            </div>
+          )}
+        </div>
       </div>
 
       <Modal
@@ -290,9 +365,9 @@ export default function BorrowingManagementPage() {
 
       {/* New Checkout Modal */}
       {isCheckoutModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto">
-          <div className="bg-white rounded-[12px] shadow-lg max-w-lg w-full overflow-hidden my-8">
-            <div className="p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 overflow-y-auto">
+          <div className="bg-white rounded-[12px] shadow-lg max-w-lg w-full overflow-hidden my-4 sm:my-8 max-h-[90vh] overflow-y-auto">
+            <div className="p-4 sm:p-6">
               <h3 className="text-xl font-serif font-bold text-primary-dark mb-4">New Borrowing Session</h3>
               <form onSubmit={handleCheckoutSubmit} className="space-y-4">
                 
@@ -403,9 +478,9 @@ export default function BorrowingManagementPage() {
 
       {/* Return Modal */}
       {isReturnModalOpen && returnSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white rounded-[12px] shadow-lg max-w-md w-full overflow-hidden">
-            <div className="p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 overflow-y-auto">
+          <div className="bg-white rounded-[12px] shadow-lg max-w-md w-full overflow-hidden max-h-[90vh] overflow-y-auto">
+            <div className="p-4 sm:p-6">
               <h3 className="text-xl font-serif font-bold text-primary-dark mb-4">Complete Borrowing Session</h3>
               <form onSubmit={handleReturnSubmit} className="space-y-4">
                 <div className="bg-primary-light p-4 rounded-[6px] text-sm mb-4">

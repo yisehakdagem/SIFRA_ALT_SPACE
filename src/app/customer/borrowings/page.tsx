@@ -20,7 +20,7 @@ export default async function CustomerBorrowingsPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+        <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
           My Borrowings
         </h1>
         <p className="text-text-muted text-sm">Books you have borrowed from Sifra.</p>
@@ -28,11 +28,11 @@ export default async function CustomerBorrowingsPage() {
 
       {borrowings.length === 0 ? (
         <div
-          className="bg-white rounded-[12px] p-12 text-center border border-border-color"
+          className="bg-white rounded-[12px] p-8 sm:p-12 text-center border border-border-color"
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
           <BookOpen className="w-12 h-12 text-border-color mx-auto mb-3" strokeWidth={1} />
-          <p className="text-text-muted mb-5">You haven&apos;t borrowed any books yet.</p>
+          <p className="text-text-muted mb-5 text-sm sm:text-base">You haven&apos;t borrowed any books yet.</p>
           <Link
             href="/books"
             className="inline-block px-6 py-2.5 rounded-[6px] text-sm font-semibold transition-opacity hover:opacity-90"
@@ -42,7 +42,7 @@ export default async function CustomerBorrowingsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {borrowings.map((b) => (
             <div
               key={b.BorrowingID}
@@ -50,7 +50,7 @@ export default async function CustomerBorrowingsPage() {
               style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
             >
               {/* Cover */}
-              <div className="h-48 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden">
+              <div className="h-44 sm:h-48 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden">
                 {b.Copy.Book.CoverImage ? (
                   <img
                     src={b.Copy.Book.CoverImage}
@@ -63,7 +63,7 @@ export default async function CustomerBorrowingsPage() {
               </div>
 
               {/* Info */}
-              <div className="p-5 flex-1 flex flex-col">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col">
                 <h3 className="font-serif font-bold text-primary-dark text-base line-clamp-2 mb-1">
                   {b.Copy.Book.Title}
                 </h3>

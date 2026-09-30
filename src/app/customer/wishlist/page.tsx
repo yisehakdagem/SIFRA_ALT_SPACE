@@ -19,7 +19,7 @@ export default async function CustomerWishlistPage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 className="font-serif font-bold text-primary-dark mb-1" style={{ fontSize: "2rem" }}>
+        <h1 className="font-serif font-bold text-primary-dark mb-1 text-2xl sm:text-3xl">
           My Wishlist
         </h1>
         <p className="text-text-muted text-sm">Books you have saved to read later.</p>

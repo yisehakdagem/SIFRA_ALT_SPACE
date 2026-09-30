@@ -62,7 +62,7 @@ export default function Pagination({
         <span className="font-bold text-primary-dark">{totalItems}</span> books
       </p>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center flex-wrap justify-center gap-1.5">
         {/* Previous Button */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
