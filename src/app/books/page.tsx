@@ -8,7 +8,14 @@ export const metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function CatalogPage() {
+export default async function CatalogPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ category?: string; genre?: string }>;
+}) {
+  const resolvedParams = searchParams ? await searchParams : {};
+  const initialCategory = resolvedParams.category || resolvedParams.genre || "All Genres";
+
   let books: any[] = [];
   let categories: string[] = [];
 
@@ -43,7 +50,7 @@ export default async function CatalogPage() {
           </h1>
         </div>
 
-        <BooksClient books={books} categories={categories} />
+        <BooksClient books={books} categories={categories} initialCategory={initialCategory} />
       </div>
     </div>
   );

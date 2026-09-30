@@ -46,6 +46,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         MaxParticipants: parseInt(data.maxParticipants) || 0,
         Status: data.status,
         Price: parseFloat(data.price) || 0,
+        CoverImage: data.coverImage !== undefined ? data.coverImage : undefined,
         Hidden: data.hidden !== undefined ? data.hidden : undefined,
       }
     });

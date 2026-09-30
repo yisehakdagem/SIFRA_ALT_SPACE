@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 
 import ErrorAlert from "@/components/ErrorAlert";
+import ImageUpload from "@/components/ImageUpload";
 
 export default function EditBookPage() {
   const router = useRouter();
@@ -213,42 +214,53 @@ export default function EditBookPage() {
             />
           </div>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Cover Image URL
-          </label>
-          <input
-            type="url"
-            placeholder="https://..."
-            value={formData.cover}
-            className="mt-1 w-full p-2 border rounded focus:ring-olive focus:border-olive"
-            onChange={(e) => setFormData({ ...formData, cover: e.target.value })}
+        {/* Cover Image Upload (9:16 Portrait) & Optional URL */}
+        <div className="p-4 bg-primary-light/30 rounded-[12px] border border-border-color/60 space-y-3">
+          <ImageUpload
+            value={formData.cover || null}
+            onChange={(url) => setFormData({ ...formData, cover: url || "" })}
+            folder="books"
+            aspectRatio="9/16"
+            label="Book Cover Image (9:16 Portrait Ratio)"
+            helperText="Drag & drop or select a vertical portrait cover (JPEG, PNG, WebP up to 5MB)"
           />
+
+          <div className="pt-2 border-t border-border-color/40">
+            <label className="block text-xs font-semibold text-text-muted mb-1">
+              Or paste an external Cover Image URL
+            </label>
+            <input
+              type="url"
+              placeholder="https://images.example.com/cover.jpg"
+              value={formData.cover}
+              className="w-full p-2.5 sm:p-2 border border-border-color rounded-[8px] focus:ring-1 focus:ring-accent-gold focus:border-accent-gold text-sm outline-none bg-white"
+              onChange={(e) => setFormData({ ...formData, cover: e.target.value })}
+            />
+          </div>
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Description
-          </label>
+          <label className="block text-sm font-semibold text-primary-dark mb-1">Description</label>
           <textarea
             value={formData.description}
-            className="mt-1 w-full p-2 border rounded focus:ring-olive focus:border-olive"
+            className="w-full p-2.5 sm:p-2 border border-border-color rounded-[8px] focus:ring-1 focus:ring-accent-gold focus:border-accent-gold text-sm outline-none"
             rows={3}
-            onChange={(e) =>
-              setFormData({ ...formData, description: e.target.value })
-            }
-          ></textarea>
+            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            placeholder="Brief book synopsis, themes, or overview..."
+          />
         </div>
-        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-6">
+
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 mt-6 pt-2 border-t border-border-color/60">
           <button
             type="button"
             onClick={() => router.back()}
-            className="w-full sm:w-auto px-5 py-2.5 border rounded text-gray-600 hover:bg-gray-50 text-sm font-semibold min-h-[44px]"
+            className="w-full sm:w-auto px-5 py-2.5 border border-border-color rounded-[6px] text-gray-600 hover:bg-gray-50 text-sm font-bold min-h-[44px]"
           >
             Cancel
           </button>
           <button
             type="submit"
-            className="w-full sm:w-auto px-5 py-2.5 bg-olive text-white rounded hover:bg-olive-dark text-sm font-semibold min-h-[44px]"
+            className="w-full sm:w-auto px-6 py-2.5 bg-primary-dark text-white rounded-[6px] hover:opacity-90 text-sm font-bold min-h-[44px] shadow-sm transition-opacity"
           >
             Update Book
           </button>

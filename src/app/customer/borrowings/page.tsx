@@ -42,44 +42,49 @@ export default async function CustomerBorrowingsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
           {borrowings.map((b) => (
             <div
               key={b.BorrowingID}
-              className="bg-white rounded-[12px] border border-border-color overflow-hidden flex flex-col"
+              className="bg-white rounded-[12px] border border-border-color overflow-hidden flex flex-col hover:shadow-soft-md transition-shadow"
               style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
             >
-              {/* Cover */}
-              <div className="h-44 sm:h-48 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden">
+              {/* Cover — 9:16 Portrait Ratio */}
+              <Link
+                href={`/books/${b.Copy.Book.BookID}`}
+                className="w-full aspect-[9/16] bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden block"
+              >
                 {b.Copy.Book.CoverImage ? (
                   <img
                     src={b.Copy.Book.CoverImage}
                     alt={b.Copy.Book.Title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
-                  <BookOpen className="w-12 h-12 text-accent-gold opacity-30" strokeWidth={1} />
+                  <BookOpen className="w-10 h-10 text-accent-gold opacity-30" strokeWidth={1} />
                 )}
-              </div>
+              </Link>
 
               {/* Info */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col">
-                <h3 className="font-serif font-bold text-primary-dark text-base line-clamp-2 mb-1">
-                  {b.Copy.Book.Title}
-                </h3>
-                <p className="text-xs text-text-muted mb-4">by {b.Copy.Book.Author}</p>
+              <div className="p-3 sm:p-4 flex-1 flex flex-col">
+                <Link href={`/books/${b.Copy.Book.BookID}`}>
+                  <h3 className="font-serif font-bold text-primary-dark text-xs sm:text-sm line-clamp-2 mb-0.5 hover:text-accent-gold transition-colors">
+                    {b.Copy.Book.Title}
+                  </h3>
+                </Link>
+                <p className="text-[11px] sm:text-xs text-text-muted mb-2 line-clamp-1">by {b.Copy.Book.Author}</p>
 
-                <div className="space-y-2 border-t border-border-color pt-4 mt-auto">
-                  <div className="flex justify-between text-xs">
+                <div className="space-y-1 sm:space-y-1.5 border-t border-border-color pt-2 sm:pt-3 mt-auto">
+                  <div className="flex justify-between items-center text-[10px] sm:text-xs">
                     <span className="text-text-muted">Borrowed</span>
                     <span className="font-semibold text-primary-dark">
                       {b.BorrowedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs items-center">
+                  <div className="flex justify-between items-center text-[10px] sm:text-xs">
                     <span className="text-text-muted">Status</span>
                     <span
-                      className="badge text-[10px]"
+                      className="badge text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded-full"
                       style={
                         b.Status === "Active"
                           ? { background: "#FCE4D6", color: "#C65911" }
@@ -90,7 +95,7 @@ export default async function CustomerBorrowingsPage() {
                     </span>
                   </div>
                   {b.ReturnedAt && (
-                    <div className="flex justify-between text-xs">
+                    <div className="flex justify-between items-center text-[10px] sm:text-xs">
                       <span className="text-text-muted">Returned</span>
                       <span className="font-semibold text-primary-dark">
                         {b.ReturnedAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}

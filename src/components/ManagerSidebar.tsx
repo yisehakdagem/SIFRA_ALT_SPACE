@@ -13,10 +13,12 @@ import {
   ArrowLeftRight,
   CalendarDays,
   BarChart3,
+  User,
   ArrowLeft,
   Menu,
   X,
 } from "lucide-react";
+import { useDashboardNav } from "@/contexts/DashboardNavContext";
 
 const navItems = [
   { href: "/manager", label: "Overview", icon: LayoutDashboard },
@@ -32,67 +34,17 @@ const navItems = [
 
 export default function ManagerSidebar() {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
-
-  // Close drawer on route change
-  useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
-
-  // Prevent background scroll when mobile drawer is open
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isOpen]);
-
-  const activeItem = navItems.find((item) => item.href === pathname);
+  const { isDrawerOpen, closeDrawer } = useDashboardNav();
 
   return (
     <>
-      {/* Mobile Top Header */}
-      <header
-        style={{ background: "#352214" }}
-        className="md:hidden sticky top-0 z-40 w-full text-white px-4 py-3 flex items-center justify-between border-b border-white/10 shadow-sm"
-      >
-        <div className="flex items-center gap-2.5">
-          <Link href="/manager" className="flex items-baseline gap-1.5">
-            <span className="font-serif font-bold text-xl text-accent-gold tracking-wide">
-              Sifra
-            </span>
-            <span className="text-[10px] text-white/50 uppercase tracking-widest font-semibold">
-              Manager
-            </span>
-          </Link>
-          {activeItem && (
-            <span className="text-white/40 text-xs hidden xs:inline truncate max-w-[120px]">
-              / {activeItem.label}
-            </span>
-          )}
-        </div>
-
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={isOpen}
-          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-[6px] text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-        >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </header>
-
-      {/* Mobile Navigation Drawer */}
-      {isOpen && (
+      {/* Mobile Navigation Drawer (Triggered by universal Navbar hamburger) */}
+      {isDrawerOpen && (
         <div className="md:hidden fixed inset-0 z-50 flex">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
-            onClick={() => setIsOpen(false)}
+            onClick={closeDrawer}
             aria-hidden="true"
           />
 
@@ -111,7 +63,7 @@ export default function ManagerSidebar() {
                 </p>
               </div>
               <button
-                onClick={() => setIsOpen(false)}
+                onClick={closeDrawer}
                 className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-[6px] text-white/60 hover:text-white hover:bg-white/10"
                 aria-label="Close menu"
               >
@@ -124,17 +76,25 @@ export default function ManagerSidebar() {
                 <Link
                   key={href}
                   href={href}
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeDrawer}
                   className={`min-h-[44px] ${pathname === href ? "nav-item-active" : "nav-item-inactive"}`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   {label}
                 </Link>
               ))}
-              <div className="pt-4">
+              <div className="pt-4 border-t border-white/10 mt-4 space-y-1">
+                <Link
+                  href="/customer/profile"
+                  onClick={closeDrawer}
+                  className={`min-h-[44px] ${pathname === "/customer/profile" ? "nav-item-active" : "nav-item-inactive"}`}
+                >
+                  <User className="w-4 h-4 shrink-0" />
+                  Profile
+                </Link>
                 <Link
                   href="/"
-                  onClick={() => setIsOpen(false)}
+                  onClick={closeDrawer}
                   className="min-h-[44px] nav-item-inactive text-white/40 hover:text-white/70"
                 >
                   <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -175,7 +135,14 @@ export default function ManagerSidebar() {
               {label}
             </Link>
           ))}
-          <div className="pt-4">
+          <div className="pt-4 border-t border-white/10 mt-4 space-y-1">
+            <Link
+              href="/customer/profile"
+              className={pathname === "/customer/profile" ? "nav-item-active" : "nav-item-inactive"}
+            >
+              <User className="w-4 h-4 shrink-0" />
+              Profile
+            </Link>
             <Link href="/" className="nav-item-inactive text-white/40 hover:text-white/70">
               <ArrowLeft className="w-4 h-4 shrink-0" />
               Back to Main

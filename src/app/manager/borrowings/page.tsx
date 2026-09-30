@@ -416,13 +416,13 @@ export default function BorrowingManagementPage() {
                 {/* Selected Book Details Box */}
                 {selectedCopy && (
                   <div className="bg-primary-light p-4 rounded-[8px] flex gap-4 items-start border border-border-color/50 mt-2">
-                    {selectedCopy.coverImage ? (
-                      <img src={selectedCopy.coverImage} alt={selectedCopy.bookTitle} className="w-16 h-24 object-cover rounded shadow-sm" />
-                    ) : (
-                      <div className="w-16 h-24 bg-border-color/30 rounded flex items-center justify-center">
+                    <div className="w-16 aspect-[9/16] shrink-0 rounded overflow-hidden shadow-sm bg-border-color/30 flex items-center justify-center">
+                      {selectedCopy.coverImage ? (
+                        <img src={selectedCopy.coverImage} alt={selectedCopy.bookTitle} className="w-full h-full object-cover" />
+                      ) : (
                         <BookOpen className="w-6 h-6 text-text-muted" />
-                      </div>
-                    )}
+                      )}
+                    </div>
                     <div>
                       <h4 className="font-bold text-primary-dark text-sm">{selectedCopy.bookTitle}</h4>
                       <p className="text-xs text-text-muted mb-1">{selectedCopy.author}</p>

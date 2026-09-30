@@ -47,24 +47,23 @@ export default async function BookDetailsPage(props: { params: Promise<{ id: str
             style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
           >
             <div className="flex flex-col md:flex-row">
-              {/* Cover */}
-              <div
-                className="md:w-1/3 flex-shrink-0 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center"
-                style={{ minHeight: 360 }}
-              >
-                {book.CoverImage ? (
-                  <img
-                    src={book.CoverImage}
-                    alt={book.Title}
-                    className="w-full h-full object-cover aspect-[2/3]"
-                  />
-                ) : (
-                  <BookOpen className="w-20 h-20 text-accent-gold opacity-25" strokeWidth={1} />
-                )}
+              {/* Cover — 9:16 Portrait Ratio with sensible reduced mobile width */}
+              <div className="md:w-1/3 flex-shrink-0 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center p-4 md:p-6">
+                <div className="w-44 sm:w-52 md:w-full aspect-[9/16] relative overflow-hidden rounded-[8px] bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center shadow-soft-sm">
+                  {book.CoverImage ? (
+                    <img
+                      src={book.CoverImage}
+                      alt={book.Title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <BookOpen className="w-16 h-16 text-accent-gold opacity-25" strokeWidth={1} />
+                  )}
+                </div>
               </div>
 
               {/* Details */}
-              <div className="p-8 md:w-2/3 flex flex-col justify-between">
+              <div className="p-6 md:p-8 md:w-2/3 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-3">
                     <span

@@ -20,6 +20,7 @@ export async function GET() {
       Description: item.Description,
       SellingPrice: item.Price,
       Status: item.Status,
+      ImageUrl: item.ImageUrl,
       InventoryItems: item.InventoryItems
     })));
   } catch (error: any) {
@@ -35,7 +36,8 @@ export async function POST(req: Request) {
         Name: data.name,
         Description: data.description,
         Price: parseFloat(data.price),
-        Status: data.status || "Available"
+        Status: data.status || "Available",
+        ImageUrl: data.imageUrl || null,
       }
     });
     return NextResponse.json(menuItem, { status: 201 });

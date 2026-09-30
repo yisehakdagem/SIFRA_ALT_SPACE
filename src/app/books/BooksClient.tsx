@@ -16,10 +16,35 @@ type Book = {
 
 const ITEMS_PER_PAGE = 20;
 
-export default function BooksClient({ books, categories }: { books: Book[]; categories: string[] }) {
+export default function BooksClient({
+  books,
+  categories,
+  initialCategory = "All Genres",
+}: {
+  books: Book[];
+  categories: string[];
+  initialCategory?: string;
+}) {
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All Genres");
+  const [activeCategory, setActiveCategory] = useState(initialCategory || "All Genres");
   const [currentPage, setCurrentPage] = useState(1);
+  const [isExpanded, setIsExpanded] = useState(() => {
+    return Boolean(
+      initialCategory &&
+      initialCategory !== "All Genres" &&
+      !categories.slice(0, 2).includes(initialCategory)
+    );
+  });
+
+  // Sync initialCategory prop if it changes
+  useEffect(() => {
+    if (initialCategory) {
+      setActiveCategory(initialCategory);
+      if (initialCategory !== "All Genres" && !categories.slice(0, 2).includes(initialCategory)) {
+        setIsExpanded(true);
+      }
+    }
+  }, [initialCategory, categories]);
 
   // Reset to page 1 on filter/search change
   useEffect(() => {
@@ -30,7 +55,7 @@ export default function BooksClient({ books, categories }: { books: Book[]; cate
     return books.filter((book) => {
       const matchesCategory =
         activeCategory === "All Genres" ||
-        book.Category?.CategoryName === activeCategory;
+        book.Category?.CategoryName.toLowerCase() === activeCategory.toLowerCase();
       const q = query.toLowerCase();
       const matchesQuery =
         !q ||
@@ -46,7 +71,7 @@ export default function BooksClient({ books, categories }: { books: Book[]; cate
     return filtered.slice(start, start + ITEMS_PER_PAGE);
   }, [filtered, currentPage]);
 
-  const allCategories = ["All Genres", ...categories];
+  const visibleCategories = isExpanded ? categories : categories.slice(0, 2);
 
   return (
     <>
@@ -65,15 +90,27 @@ export default function BooksClient({ books, categories }: { books: Book[]; cate
         </div>
       </div>
 
-      {/* Category Pills */}
+      {/* Category Pills — Total 3 visible filter choices at once + More button */}
       <div className="flex flex-wrap justify-center gap-2 mb-10">
-        {allCategories.map((cat) => (
+        <button
+          onClick={() => setActiveCategory("All Genres")}
+          className="px-4 py-2 rounded-full text-sm font-semibold transition-colors border"
+          style={
+            activeCategory === "All Genres"
+              ? { background: "#352214", color: "#FFFFFF", borderColor: "#352214" }
+              : { background: "#FFFFFF", color: "#352214", borderColor: "#E0E0E0" }
+          }
+        >
+          All Genres
+        </button>
+
+        {visibleCategories.map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
             className="px-4 py-2 rounded-full text-sm font-semibold transition-colors border"
             style={
-              activeCategory === cat
+              activeCategory.toLowerCase() === cat.toLowerCase()
                 ? { background: "#352214", color: "#FFFFFF", borderColor: "#352214" }
                 : { background: "#FFFFFF", color: "#352214", borderColor: "#E0E0E0" }
             }
@@ -81,6 +118,18 @@ export default function BooksClient({ books, categories }: { books: Book[]; cate
             {cat}
           </button>
         ))}
+
+        {categories.length > 2 && (
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="px-4 py-2 rounded-full text-sm font-semibold transition-colors border border-dashed border-[#D4A359] text-[#D4A359] hover:bg-[#D4A359]/10 flex items-center gap-1.5"
+            aria-expanded={isExpanded}
+            aria-label={isExpanded ? "Collapse genre list" : "Show more genres"}
+          >
+            <span>{isExpanded ? "Less" : "More"}</span>
+            <span className="text-xs">{isExpanded ? "▴" : "▾"}</span>
+          </button>
+        )}
       </div>
 
       {/* Grid */}
@@ -102,16 +151,16 @@ export default function BooksClient({ books, categories }: { books: Book[]; cate
                   className="group bg-white rounded-[12px] border border-border-color overflow-hidden hover:shadow-soft-md transition-all"
                   style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
                 >
-                  {/* Cover — 65% of card height */}
-                  <div className="relative" style={{ paddingTop: "90%" }}>
+                  {/* Cover — 9:16 Portrait Ratio */}
+                  <div className="relative w-full aspect-[9/16] overflow-hidden bg-gradient-to-br from-amber-50 to-stone-100">
                     {book.CoverImage ? (
                       <img
                         src={book.CoverImage}
                         alt={book.Title}
-                        className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center">
+                      <div className="w-full h-full flex items-center justify-center">
                         <BookOpen className="w-10 h-10 text-accent-gold opacity-40" strokeWidth={1} />
                       </div>
                     )}

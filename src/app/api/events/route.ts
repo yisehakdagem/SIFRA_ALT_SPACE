@@ -41,6 +41,7 @@ export async function POST(req: Request) {
         Price: parseFloat(data.price) || 0,
         MaxParticipants: parseInt(data.maxParticipants) || 0,
         Status: data.status || "Upcoming",
+        CoverImage: data.coverImage || null,
         CreatedByID: user.userId as string,
       }
     });

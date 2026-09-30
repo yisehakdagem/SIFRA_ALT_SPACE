@@ -11,6 +11,7 @@ type Book = {
   Title: string;
   Author: string;
   ISBN?: string | null;
+  CoverImage?: string | null;
   Category?: { CategoryName: string } | null;
   Copies: { Status: string }[];
 };
@@ -208,64 +209,85 @@ export default function BookManagementPage() {
           </table>
         </div>
 
-        {/* Mobile Book Cards */}
-        <div className="md:hidden space-y-3">
+        {/* Mobile Book Cards — Exactly TWO per row with 9:16 covers */}
+        <div className="md:hidden grid grid-cols-2 gap-3">
           {paginatedBooks.map((book) => {
             const available = book.Copies.filter((c) => c.Status === "Available").length;
             return (
               <div
                 key={book.BookID}
-                className="bg-primary-light/40 rounded-[10px] p-4 border border-border-color space-y-3"
+                className="bg-white rounded-[12px] border border-border-color overflow-hidden flex flex-col hover:shadow-soft-md transition-shadow"
+                style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-serif font-bold text-base text-primary-dark break-words">{book.Title}</h3>
-                    <p className="text-xs text-text-muted mt-0.5">by {book.Author}</p>
-                  </div>
+                {/* 9:16 Portrait Cover with Copies Badge */}
+                <div className="relative w-full aspect-[9/16] bg-gradient-to-br from-amber-50 to-stone-100 flex items-center justify-center overflow-hidden">
+                  {book.CoverImage ? (
+                    <img
+                      src={book.CoverImage}
+                      alt={book.Title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <BookOpen className="w-8 h-8 text-accent-gold opacity-30" strokeWidth={1} />
+                  )}
                   <span
-                    className="badge text-[11px] shrink-0"
+                    className="absolute top-2 right-2 badge text-[9px] font-bold px-1.5 py-0.5 rounded-full shadow-sm"
                     style={
                       available > 0
                         ? { background: "#E2F0D9", color: "#385723" }
                         : { background: "#FCE4D6", color: "#C65911" }
                     }
                   >
-                    {available} / {book.Copies.length}
+                    {available}/{book.Copies.length}
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-2 text-xs text-text-muted">
-                  {book.Category && (
-                    <span className="bg-white px-2 py-0.5 rounded border border-border-color/60 text-primary-dark">
-                      {book.Category.CategoryName}
-                    </span>
-                  )}
-                  {book.ISBN && (
-                    <span className="bg-white px-2 py-0.5 rounded border border-border-color/60 font-mono">
-                      ISBN: {book.ISBN}
-                    </span>
-                  )}
-                </div>
+                {/* Info & Manager Controls */}
+                <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-serif font-bold text-xs sm:text-sm text-primary-dark line-clamp-2 mb-0.5">
+                      {book.Title}
+                    </h3>
+                    <p className="text-[11px] text-text-muted line-clamp-1 mb-1.5">by {book.Author}</p>
 
-                <div className="flex gap-2 pt-1 border-t border-border-color/60">
-                  <Link
-                    href={`/manager/books/${book.BookID}`}
-                    className="flex-1 min-h-[40px] flex items-center justify-center gap-1.5 text-xs font-bold rounded-[6px] border border-border-color bg-white text-primary-dark hover:bg-gray-50 transition-colors"
-                  >
-                    <Pencil className="w-3.5 h-3.5 text-accent-gold" /> Edit Book
-                  </Link>
-                  <button
-                    onClick={() => handleDeleteClick(book.BookID)}
-                    className="flex-1 min-h-[40px] flex items-center justify-center gap-1.5 text-xs font-bold rounded-[6px] border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Delete
-                  </button>
+                    <div className="flex flex-wrap gap-1 mb-2">
+                      {book.Category && (
+                        <span className="text-[10px] bg-primary-light/60 px-1.5 py-0.5 rounded text-primary-dark line-clamp-1">
+                          {book.Category.CategoryName}
+                        </span>
+                      )}
+                      {book.ISBN && (
+                        <span className="text-[9px] text-text-muted font-mono line-clamp-1">
+                          {book.ISBN}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-border-color">
+                    <Link
+                      href={`/manager/books/${book.BookID}`}
+                      className="min-h-[34px] flex items-center justify-center gap-1 text-[11px] font-bold rounded-[6px] border border-border-color bg-white text-primary-dark hover:bg-gray-50 transition-colors"
+                      title="Edit Book"
+                    >
+                      <Pencil className="w-3 h-3 text-accent-gold" />
+                      <span>Edit</span>
+                    </Link>
+                    <button
+                      onClick={() => handleDeleteClick(book.BookID)}
+                      className="min-h-[34px] flex items-center justify-center gap-1 text-[11px] font-bold rounded-[6px] border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                      title="Delete Book"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );
           })}
           {filteredBooks.length === 0 && (
-            <div className="py-8 text-center">
+            <div className="col-span-2 py-8 text-center">
               <BookOpen className="w-10 h-10 text-border-color mx-auto mb-2" strokeWidth={1} />
               <p className="text-sm text-text-muted">No books found in catalog.</p>
             </div>

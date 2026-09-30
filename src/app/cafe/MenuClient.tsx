@@ -30,8 +30,8 @@ export default function MenuClient({ items }: { items: MenuItem[] }) {
           className="bg-white rounded-[12px] overflow-hidden border border-border-color flex flex-col"
           style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
         >
-          {/* Image area */}
-          <div className="h-44 bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center overflow-hidden">
+          {/* Image area — 1:1 Square Ratio */}
+          <div className="w-full aspect-square bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center overflow-hidden">
             {item.ImageUrl ? (
               <img src={item.ImageUrl} alt={item.Name} className="w-full h-full object-cover" />
             ) : (

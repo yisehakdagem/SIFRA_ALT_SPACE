@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Clock, Phone, Mail, Camera, Smartphone, X } from "lucide-react";
+import { MapPin, Clock, Phone, ExternalLink } from "lucide-react";
 import Logo from "@/components/Logo";
 
 export default function Footer() {
@@ -12,21 +12,10 @@ export default function Footer() {
           <div className="mb-3">
             <Logo className="h-10 w-auto text-accent-gold" />
           </div>
-          <p className="text-white/80 text-[13px] leading-relaxed mb-5">
+          <p className="text-white/80 text-[13px] leading-relaxed">
             A quiet book café and alternative space where coffee, culture, and
             community come together.
           </p>
-          {/* Social Icons */}
-          <div className="flex items-center gap-3">
-            {[Camera, Smartphone, X].map((Icon, i) => (
-              <span
-                key={i}
-                className="w-8 h-8 rounded-[6px] bg-white/10 flex items-center justify-center text-white/70 hover:bg-white/20 hover:text-white cursor-pointer transition-colors"
-              >
-                <Icon className="w-4 h-4" />
-              </span>
-            ))}
-          </div>
         </div>
 
         {/* Col 2 – Explore */}
@@ -38,6 +27,7 @@ export default function Footer() {
             {[
               { label: "Home", href: "/" },
               { label: "Books", href: "/books" },
+              { label: "Café", href: "/cafe" },
               { label: "Events", href: "/events" },
               { label: "Contact", href: "/contact" },
             ].map((link) => (
@@ -61,15 +51,27 @@ export default function Footer() {
           <ul className="space-y-3">
             <li className="flex items-start gap-2 text-white/75 text-sm">
               <MapPin className="w-4 h-4 text-accent-gold shrink-0 mt-0.5" />
-              <span>Addis Ababa, Ethiopia</span>
+              <div>
+                <span>4 kilo, Addis Ababa</span>
+                <div className="mt-1">
+                  <a
+                    href="https://maps.app.goo.gl/jb3MDU5DpTofxNdXA"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs text-accent-gold hover:underline font-medium"
+                  >
+                    <span>View on Google Maps</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              </div>
             </li>
             <li className="flex items-start gap-2 text-white/75 text-sm">
               <Clock className="w-4 h-4 text-accent-gold shrink-0 mt-0.5" />
-              <span>Mon–Fri: 7am – 9pm</span>
-            </li>
-            <li className="flex items-start gap-2 text-white/75 text-sm">
-              <Clock className="w-4 h-4 text-accent-gold shrink-0 mt-0.5" />
-              <span>Sat–Sun: 9am – 10pm</span>
+              <div>
+                <p>9:00 AM – 7:00 PM</p>
+                <p className="text-xs text-white/60">Every day</p>
+              </div>
             </li>
           </ul>
         </div>
@@ -82,21 +84,12 @@ export default function Footer() {
           <ul className="space-y-3">
             <li className="flex items-center gap-2 text-white/75 text-sm">
               <Phone className="w-4 h-4 text-accent-gold shrink-0" />
-              <span>+251 911 000 000</span>
-            </li>
-            <li className="flex items-center gap-2 text-white/75 text-sm">
-              <Mail className="w-4 h-4 text-accent-gold shrink-0" />
-              <span>hello@sifra.et</span>
-            </li>
-            <li className="pt-2">
-              <Link href="/privacy" className="text-white/50 text-xs hover:text-white/80 transition-colors">
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link href="/terms" className="text-white/50 text-xs hover:text-white/80 transition-colors">
-                Terms of Service
-              </Link>
+              <a
+                href="tel:+251905491249"
+                className="hover:text-accent-gold transition-colors"
+              >
+                +25190 549 1249
+              </a>
             </li>
           </ul>
         </div>

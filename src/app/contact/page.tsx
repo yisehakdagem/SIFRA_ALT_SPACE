@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, Phone, Mail, Send, CheckCircle } from "lucide-react";
+import { MapPin, Phone, Clock, Send, CheckCircle, ExternalLink } from "lucide-react";
 
 export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -20,18 +20,28 @@ export default function ContactPage() {
   const contactCards = [
     {
       icon: MapPin,
-      title: "Address",
-      detail: "Addis Ababa, Ethiopia",
+      title: "Location",
+      detail: "4 kilo, Addis Ababa",
+      link: "https://maps.app.goo.gl/jb3MDU5DpTofxNdXA",
+      linkText: "View on Google Maps",
+      isExternal: true,
     },
     {
       icon: Phone,
       title: "Phone",
-      detail: "+251 911 000 000",
+      detail: "+25190 549 1249",
+      link: "tel:+251905491249",
+      linkText: null,
+      isExternal: false,
     },
     {
-      icon: Mail,
-      title: "Email",
-      detail: "hello@sifra.et",
+      icon: Clock,
+      title: "Hours",
+      detail: "9:00 AM – 7:00 PM",
+      subdetail: "Every day",
+      link: null,
+      linkText: null,
+      isExternal: false,
     },
   ];
 
@@ -132,22 +142,52 @@ export default function ContactPage() {
 
         {/* Contact Info Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {contactCards.map(({ icon: Icon, title, detail }) => (
-            <div
-              key={title}
-              className="bg-white rounded-[12px] p-8 text-center border border-border-color flex flex-col items-center gap-3"
-              style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
-            >
+          {contactCards.map((card) => {
+            const Icon = card.icon;
+            return (
               <div
-                className="w-12 h-12 rounded-full flex items-center justify-center"
-                style={{ background: "#FDF8F0" }}
+                key={card.title}
+                className="bg-white rounded-[12px] p-8 text-center border border-border-color flex flex-col items-center gap-3"
+                style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
               >
-                <Icon className="w-5 h-5" style={{ color: "#D4A359" }} strokeWidth={1.5} />
+                <div
+                  className="w-12 h-12 rounded-full flex items-center justify-center"
+                  style={{ background: "#FDF8F0" }}
+                >
+                  <Icon className="w-5 h-5" style={{ color: "#D4A359" }} strokeWidth={1.5} />
+                </div>
+                <h3 className="font-semibold text-primary-dark">{card.title}</h3>
+                {card.link && card.isExternal ? (
+                  <div>
+                    <p className="text-sm text-text-muted mb-1.5">{card.detail}</p>
+                    <a
+                      href={card.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-accent-gold hover:underline"
+                    >
+                      <span>{card.linkText}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
+                ) : card.link ? (
+                  <a
+                    href={card.link}
+                    className="text-sm text-text-muted hover:text-accent-gold transition-colors font-medium"
+                  >
+                    {card.detail}
+                  </a>
+                ) : (
+                  <div>
+                    <p className="text-sm text-text-muted">{card.detail}</p>
+                    {card.subdetail && (
+                      <p className="text-xs text-text-muted/80 mt-0.5">{card.subdetail}</p>
+                    )}
+                  </div>
+                )}
               </div>
-              <h3 className="font-semibold text-primary-dark">{title}</h3>
-              <p className="text-sm text-text-muted">{detail}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

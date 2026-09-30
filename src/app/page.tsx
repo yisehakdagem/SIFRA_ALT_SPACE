@@ -54,24 +54,31 @@ const bookCategories = [
 export default async function HomePage() {
   let fetchedItems: any[] = [];
   let events: any[] = [];
+  let realCategories: any[] = [];
 
   try {
-    [fetchedItems, events] = await Promise.all([
+    [fetchedItems, events, realCategories] = await Promise.all([
       prisma.menuItem.findMany({
-        where: {
-          OR: [
-            { Name: { contains: "French" } },
-            { Name: { contains: "Moka" } },
-            { Name: { contains: "Tea" } },
-          ],
-        },
+        where: { Status: "Available" },
+        take: 3,
+        orderBy: { CreatedAt: "desc" },
       }),
       prisma.event.findMany({
         where: { Hidden: false },
         take: 3,
         orderBy: { EventDate: "asc" },
       }),
+      prisma.bookCategory.findMany({
+        orderBy: { CategoryName: "asc" },
+      }),
     ]);
+    if (fetchedItems.length < 3) {
+      const more = await prisma.menuItem.findMany({
+        take: 3,
+        orderBy: { CreatedAt: "desc" },
+      });
+      fetchedItems = more;
+    }
   } catch {
     // silently handle DB errors on home page
   }
@@ -100,12 +107,15 @@ export default async function HomePage() {
     },
   ];
 
-  // Pick French Press, Moka, and Tea specifically
-  const menuItems = [
-    fetchedItems.find((i) => i.Name.toLowerCase().includes("french")) || defaultMenuItems[0],
-    fetchedItems.find((i) => i.Name.toLowerCase().includes("moka")) || defaultMenuItems[1],
-    fetchedItems.find((i) => i.Name.toLowerCase().includes("tea")) || defaultMenuItems[2],
-  ];
+  const menuItems = fetchedItems.length > 0 ? fetchedItems.slice(0, 3) : defaultMenuItems;
+
+  const categoryPalette = ["#FCE4D6", "#E2F0D9", "#FFF4CC", "#E8EAF6", "#F3E5F5", "#E0F7FA", "#FBE5D6", "#EBF1F5"];
+  const displayCategories = realCategories.length > 0
+    ? realCategories.map((cat, idx) => ({
+        name: cat.CategoryName,
+        color: categoryPalette[idx % categoryPalette.length],
+      }))
+    : bookCategories.map((c) => ({ name: c.label, color: c.color }));
 
   return (
     <main>
@@ -149,7 +159,8 @@ export default async function HomePage() {
               className="bg-white rounded-[12px] overflow-hidden border border-border-color flex flex-col justify-between"
               style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
             >
-              <div className="h-48 bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center">
+              {/* Image area — 1:1 Square Ratio */}
+              <div className="w-full aspect-square bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center overflow-hidden">
                 {item.ImageUrl ? (
                   <img src={item.ImageUrl} alt={item.Name} className="w-full h-full object-cover" />
                 ) : (
@@ -170,7 +181,7 @@ export default async function HomePage() {
                 </div>
                 <Link
                   href="/cafe"
-                  className="w-full py-2.5 rounded-[6px] text-sm font-semibold text-center transition-colors block"
+                  className="w-full py-2.5 rounded-[6px] text-sm font-semibold text-center transition-colors block hover:bg-stone-200"
                   style={{ background: "#F7F4EE", color: "#352214" }}
                 >
                   Order in Café
@@ -205,14 +216,20 @@ export default async function HomePage() {
                 const d = new Date(event.EventDate);
                 const month = d.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
                 const day = d.getDate();
+                const eventImage = event.CoverImage || event.ImageUrl;
                 return (
                   <div
                     key={event.EventID}
                     className="bg-white rounded-[12px] overflow-hidden border border-border-color flex flex-col"
                     style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
                   >
-                    <div className="relative h-44 bg-gradient-to-br from-stone-100 to-amber-50 flex items-center justify-center">
-                      <CalendarDays className="w-16 h-16 text-accent-gold opacity-30" strokeWidth={1} />
+                    {/* Photo area — 1:1 Square Ratio */}
+                    <div className="relative w-full aspect-square bg-gradient-to-br from-stone-100 to-amber-50 flex items-center justify-center overflow-hidden">
+                      {eventImage ? (
+                        <img src={eventImage} alt={event.Title} className="w-full h-full object-cover" />
+                      ) : (
+                        <CalendarDays className="w-16 h-16 text-accent-gold opacity-30" strokeWidth={1} />
+                      )}
                       {/* Date tag */}
                       <span
                         className="absolute top-3 right-3 flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-[6px]"
@@ -268,10 +285,10 @@ export default async function HomePage() {
           <h2 className="section-title">Explore Our Books by Category</h2>
         </div>
         <div className="flex flex-wrap justify-center gap-4">
-          {bookCategories.map(({ label, color }) => (
+          {displayCategories.map(({ name, color }) => (
             <Link
-              key={label}
-              href={`/books?category=${encodeURIComponent(label)}`}
+              key={name}
+              href={`/books?category=${encodeURIComponent(name)}`}
               className="flex flex-col items-center gap-3 bg-white rounded-[12px] px-6 py-5 border border-border-color hover:shadow-soft-md transition-shadow min-w-[120px]"
               style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
             >
@@ -281,7 +298,7 @@ export default async function HomePage() {
               >
                 <BookOpen className="w-6 h-6 text-primary-dark" strokeWidth={1.5} />
               </div>
-              <span className="text-sm font-semibold text-primary-dark text-center">{label}</span>
+              <span className="text-sm font-semibold text-primary-dark text-center">{name}</span>
             </Link>
           ))}
         </div>

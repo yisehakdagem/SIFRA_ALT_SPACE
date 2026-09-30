@@ -11,14 +11,20 @@ export async function PUT(req: Request) {
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const data = await req.json();
-    const { phone, address } = data;
+    const { phone, address, profileImage } = data;
+
+    const updateData: any = {
+      Phone: phone,
+      Address: address,
+    };
+
+    if (profileImage !== undefined) {
+      updateData.ProfileImage = profileImage;
+    }
 
     const updatedUser = await prisma.user.update({
       where: { UserID: user.userId as string },
-      data: {
-        Phone: phone,
-        Address: address,
-      }
+      data: updateData,
     });
 
     return NextResponse.json({ success: true, user: updatedUser });

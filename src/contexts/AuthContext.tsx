@@ -7,6 +7,7 @@ type User = {
   email: string;
   role: string;
   name: string;
+  profileImage?: string | null;
 };
 
 type AuthContextType = {

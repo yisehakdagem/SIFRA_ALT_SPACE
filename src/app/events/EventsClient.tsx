@@ -68,8 +68,8 @@ export default function EventsClient({ events }: { events: Event[] }) {
                 className="bg-white rounded-[12px] overflow-hidden border border-border-color flex flex-col"
                 style={{ boxShadow: "0 2px 8px rgba(53,34,20,0.05)" }}
               >
-                {/* Photo area */}
-                <div className="relative h-52 bg-gradient-to-br from-stone-100 to-amber-50 flex items-center justify-center overflow-hidden">
+                {/* Photo area — 1:1 Square Ratio */}
+                <div className="relative w-full aspect-square bg-gradient-to-br from-stone-100 to-amber-50 flex items-center justify-center overflow-hidden">
                   {event.CoverImage ? (
                     <img src={event.CoverImage} alt={event.Title} className="w-full h-full object-cover" />
                   ) : (

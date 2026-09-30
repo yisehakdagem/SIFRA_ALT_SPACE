@@ -9,14 +9,19 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params;
     const data = await request.json();
     
+    const updateData: any = {
+      Name: data.name,
+      Description: data.description,
+      Price: parseFloat(data.price),
+      Status: data.status
+    };
+    if (data.imageUrl !== undefined) {
+      updateData.ImageUrl = data.imageUrl;
+    }
+
     const updatedMenuItem = await prisma.menuItem.update({
       where: { MenuItemID: id },
-      data: {
-        Name: data.name,
-        Description: data.description,
-        Price: parseFloat(data.price),
-        Status: data.status
-      }
+      data: updateData
     });
     return NextResponse.json(updatedMenuItem);
   } catch (error: any) {
